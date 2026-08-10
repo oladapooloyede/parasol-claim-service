@@ -1,0 +1,124 @@
+schemaVersion: 2.3.0
+metadata:
+  name: parasol-claim-service
+  displayName: Parasol Claim Service
+  description: Quarkus application with Claude Code and PostgreSQL
+  language: Java
+  projectType: Quarkus
+  tags:
+    - Java
+    - Quarkus
+    - PostgreSQL
+    - Claude
+
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:latest
+      memoryLimit: 4Gi
+      memoryRequest: 1Gi
+      cpuLimit: "2"
+      cpuRequest: 500m
+      mountSources: true
+      volumeMounts:
+        - name: m2
+          path: /home/user/.m2
+      env:
+        - name: QUARKUS_DATASOURCE_DB_KIND
+          value: postgresql
+        - name: QUARKUS_DATASOURCE_JDBC_URL
+          value: jdbc:postgresql://localhost:5432/parasol
+        - name: QUARKUS_DATASOURCE_USERNAME
+          value: parasol
+        - name: QUARKUS_DATASOURCE_PASSWORD
+          value: parasol
+      endpoints:
+        - name: https-quarkus
+          targetPort: 8080
+          exposure: public
+          protocol: https
+        - name: debug
+          targetPort: 5005
+          exposure: internal
+
+  - name: postgresql
+    container:
+      image: registry.redhat.io/rhel9/postgresql-16:latest
+      memoryLimit: 512Mi
+      memoryRequest: 256Mi
+      env:
+        - name: POSTGRESQL_USER
+          value: parasol
+        - name: POSTGRESQL_PASSWORD
+          value: parasol
+        - name: POSTGRESQL_DATABASE
+          value: parasol
+      endpoints:
+        - name: postgresql
+          targetPort: 5432
+          exposure: internal
+      volumeMounts:
+        - name: pgdata
+          path: /var/lib/pgsql/data
+
+  - name: claude
+    container:
+      image: ghcr.io/anthropics/claude-code:latest
+      memoryLimit: 1Gi
+      memoryRequest: 512Mi
+      mountSources: true
+      command: ["tail", "-f", "/dev/null"]
+
+  - name: m2
+    volume:
+      size: 2Gi
+
+  - name: pgdata
+    volume:
+      size: 1Gi
+
+commands:
+  - id: quarkus-dev
+    exec:
+      component: tools
+      commandLine: ./mvnw quarkus:dev -Dquarkus.http.host=0.0.0.0
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: run
+        isDefault: true
+
+  - id: quarkus-build
+    exec:
+      component: tools
+      commandLine: ./mvnw package -DskipTests
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: build
+        isDefault: true
+
+  - id: quarkus-test
+    exec:
+      component: tools
+      commandLine: ./mvnw test
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: test
+        isDefault: true
+
+  - id: quarkus-debug
+    exec:
+      component: tools
+      commandLine: ./mvnw quarkus:dev -Dquarkus.http.host=0.0.0.0 -Ddebug=5005
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: debug
+        isDefault: true
+
+  - id: claude-chat
+    exec:
+      component: claude
+      commandLine: claude
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: run
+        isDefault: false
