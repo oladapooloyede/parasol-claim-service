@@ -61,14 +61,6 @@ components:
         - name: pgdata
           path: /var/lib/pgsql/data
 
-  - name: claude
-    container:
-      image: ghcr.io/anthropics/claude-code:latest
-      memoryLimit: 1Gi
-      memoryRequest: 512Mi
-      mountSources: true
-      command: ["tail", "-f", "/dev/null"]
-
   - name: m2
     volume:
       size: 2Gi
@@ -114,9 +106,18 @@ commands:
         kind: debug
         isDefault: true
 
+  - id: install-claude
+    exec:
+      component: tools
+      commandLine: npm install -g @anthropic-ai/claude-code
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: build
+        isDefault: false
+
   - id: claude-chat
     exec:
-      component: claude
+      component: tools
       commandLine: claude
       workingDir: ${PROJECT_SOURCE}
       group:
