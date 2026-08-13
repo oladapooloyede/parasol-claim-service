@@ -1,0 +1,55 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: parasol-claim-service
+  description: Quarkus-based claim processing service for Parasol Insurance
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: oladapooloyede/parasol-claim-service
+    dev.devspaces.che.eclipse.org/devworkspace-name: parasol-claim-service
+  tags:
+    - java
+    - quarkus
+    - postgresql
+  links:
+    - url: https://github.com/oladapooloyede/parasol-claim-service
+      title: Source Code
+      icon: github
+      type: source
+    - url: https://devspaces.apps.cluster-m86lh.dyn.redhatworkshops.io/#https://github.com/oladapooloyede/parasol-claim-service
+      title: Open in Dev Spaces
+      icon: dashboard
+      type: ide
+spec:
+  type: service
+  lifecycle: development
+  owner: user:default/oladapooloyede
+  providesApis:
+    - parasol-claim-api
+  dependsOn:
+    - resource:default/parasol-db
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: parasol-db
+  description: PostgreSQL database for Parasol claims
+spec:
+  type: database
+  lifecycle: development
+  owner: user:default/oladapooloyede
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: parasol-claim-api
+  description: Parasol Claim Service REST API
+spec:
+  type: openapi
+  lifecycle: development
+  owner: user:default/oladapooloyede
+  definition: |
+    openapi: "3.0.0"
+    info:
+      title: Parasol Claim API
+      version: 1.0.0

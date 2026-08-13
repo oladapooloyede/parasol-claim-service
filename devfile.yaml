@@ -24,6 +24,8 @@ components:
         - name: m2
           path: /home/user/.m2
       env:
+        - name: GIT_SSH_COMMAND
+          value: ssh -o StrictHostKeyChecking=no
         - name: QUARKUS_DATASOURCE_DB_KIND
           value: postgresql
         - name: QUARKUS_DATASOURCE_JDBC_URL
