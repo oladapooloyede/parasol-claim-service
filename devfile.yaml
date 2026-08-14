@@ -108,6 +108,33 @@ commands:
         kind: debug
         isDefault: true
 
+  - id: docker-build
+    exec:
+      component: tools
+      commandLine: podman build -t parasol-claim-service:latest .
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: build
+        isDefault: false
+
+  - id: docker-run
+    exec:
+      component: tools
+      commandLine: podman run -d --name parasol-claim -p 8080:8080 -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/parasol -e QUARKUS_DATASOURCE_USERNAME=parasol -e QUARKUS_DATASOURCE_PASSWORD=parasol parasol-claim-service:latest
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: run
+        isDefault: false
+
+  - id: docker-stop
+    exec:
+      component: tools
+      commandLine: podman stop parasol-claim && podman rm parasol-claim
+      workingDir: ${PROJECT_SOURCE}
+      group:
+        kind: run
+        isDefault: false
+
   - id: install-claude
     exec:
       component: tools
